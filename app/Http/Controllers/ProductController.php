@@ -34,19 +34,19 @@ class ProductController extends Controller
         try{
         // Validasi minimal 3 huruf untuk pencarian
         $validated = $req->validate([
-            'teks' = 'required|min:3',
+            'teks' => 'required|min:3',
         ], [
             // Pesan error custom
-            'teks.required' => ':Attribute jangan di kosongkan lah!'
-            'teks.min' => 'Ini :attribute kurang dari :min bos!'
+            'teks.required' => ':Attribute jangan di kosongkan lah!',
+            'teks.min' => 'Ini :attribute kurang dari :min bos!',
         ], [
             // Custom atribut
             'teks' => 'huruf'
         ]);
 
         // Proses pencarian produk berdasarkan teks yang dikirim
-        $products = Product::query(
-            ->where('name', 'like', '%'.$req->teks. '%')
+        $products = Product::query()
+            ->where('name', 'like', '%'. $req->teks . '%')
             ->with('user')
             ->get();
             // Return hasil pencarian
@@ -54,10 +54,9 @@ class ProductController extends Controller
                 'pesan' => 'Sukses!',
                 'data' => $products,
             ]);
-        )
 
         // use Illuminate\Validation\ValidationException;
-        } catch (ValidationException $ex) {
+        } catch (ValidationException $e) {
             return response()->json([
                 'pesan' => 'Gagal',
                 'data' => $ex->getMessage(),
@@ -78,15 +77,32 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        //
+         try {
+            $validated = $request->validate([
+                'name' => 'required|max:255',
+                'price' => 'required|numeric',
+                'stock' => 'required|integer',
+                'user_id' => 'required|exists:users,id',
+            ]);
+
+            $product = Product::create($validated);
+            return response()->json(['pesan' => 'Produk berhasil ditambahkan', 'data' => $product], 201);
+
+        } catch (ValidationException $e) {
+            return response()->json(['errors' => $e->validator->errors()], 422);
+        }
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Product $product)
+    public function show($id)
     {
-        //
+        $product = Product::with('user')->find($id);
+        if (!$product) {
+            return response()->json(['pesan' => 'Produk tidak ditemukan'], 404);
+        }
+        return response()->json($product);
     }
 
     /**
@@ -100,16 +116,40 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Product $product)
+    public function update(Request $request, $id)
     {
-        //
+        $product = Product::find($id);
+        if (!$product) {
+            return response()->json(['pesan' => 'Produk tidak ditemukan'], 404);
+        }
+
+        try {
+            $validated = $request->validate([
+                'name' => 'max:255',
+                'price' => 'numeric',
+                'stock' => 'integer',
+                'user_id' => 'exists:users,id',
+            ]);
+
+            $product->update($validated);
+            return response()->json(['pesan' => 'Produk berhasil diupdate', 'data' => $product]);
+
+        } catch (ValidationException $e) {
+            return response()->json(['errors' => $e->validator->errors()], 422);
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Product $product)
+    public function destroy($id)
     {
-        //
+        $product = Product::find($id);
+        if (!$product) {
+            return response()->json(['pesan' => 'Produk tidak ditemukan'], 404);
+        }
+
+        $product->delete();
+        return response()->json(['pesan' => 'Produk berhasil dihapus']);
     }
 }

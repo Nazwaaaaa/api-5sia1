@@ -13,13 +13,21 @@ use App\Http\Controllers\ProductController;
 
 /**
  * API Resource untuk tabel produk
- */
+ */   
 // 1. Ambil semua data produk beserta pemiliknya (user)
 // action url = [NamaController::class, 'method(gk hrs index)']
 Route::get('/products/semuanya', [ProductController::class, 'index']);
 // 2. Cari produk tersedia berdasarkan nama
 Route::get('/products/cari', [ProductController::class, 'search']);
-
+// TUGAS CRUD NAZWA FATIKA LUBIS
+// 3. CREATE (buat atau tambah produk baru)
+Route::post('/products/buat', [ProductController::class, 'store']);  
+// 4. READ (ambil produk berdasarkan id)
+Route::get('/products/item/{id}', [ProductController::class, 'show']);
+// 5. UPDATE (update produk berdasarkan id)
+Route::put('/products/update/{id}', [ProductController::class, 'update']);
+// 6. DELETE (hapus produk berdasarkan id)
+Route::delete('/products/hapus/{id}', [ProductController::class, 'destroy']);
 
 // route ambil semua data user, method:GET
 Route::get('/users', function () {
@@ -37,13 +45,12 @@ Route::get('/users', function () {
 Route::get('/users/find', function (Request $request) {
     // Cari user
     // $user = User::find($request->id);
-    $user = User::query(
-        ->where('id', $request->id)
+    $user = User::query()
+        ->where('id',$request->id)
         ->with('products')
         ->get();
         // dd($user); //dump and die
         return response()->json($user);
-    )
 });
 
 // route cari user berdasarkan kemiripan nama atau email

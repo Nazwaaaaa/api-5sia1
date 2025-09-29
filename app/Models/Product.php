@@ -35,6 +35,7 @@ class Product extends Model
             // return url foto
             ? Storage::disk('public')
             ->url($this->image_path)
+            : null
             // return null jika tidak ada
             // set: format data yang akan disimpan ke database
         );
